@@ -19,8 +19,8 @@ DEFAULTS = {
     "logo_path": "assets/logo/logo.png",
     "colors": {"accent": "#FDD42C", "bg": "#0E1117"},
     "fonts": {
-        "bold": "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf",
-        "regular": "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+        "bold": "fonts/NotoSansArabic-Bold.ttf",
+        "regular": "fonts/NotoSansArabic-Regular.ttf",
     },
     "default_voice": "ar-EG-SalmaNeural",
     "default_aspect": "wide",

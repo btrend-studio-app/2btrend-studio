@@ -14,9 +14,9 @@ import arabic_reshaper
 from bidi.algorithm import get_display
 from PIL import Image, ImageDraw, ImageFont, features
 
-FONT_REGULAR = "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf"
-FONT_BOLD = "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf"
-LATIN_BOLD = "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"
+FONT_REGULAR = "fonts/NotoSansArabic-Regular.ttf"
+FONT_BOLD = "fonts/NotoSansArabic-Bold.ttf"
+LATIN_BOLD = "fonts/NotoSans-Bold.ttf"
 
 GOLD = (232, 185, 61, 255)
 WHITE = (255, 255, 255, 255)
