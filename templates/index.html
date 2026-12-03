@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2BTREND - استوديو الإعلانات</title>
+  <link rel="icon" href="/static/logo.png">
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    :root { --gold: {{ brand.colors.accent }}; --bg: {{ brand.colors.bg }}; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <img class="logo" src="/static/logo.png" alt="2BTREND">
+    <p class="tagline">استوديو الإعلانات - فيديو وتصاميم في دقايق</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="video">🎬 فيديو</button>
+    <button class="tab" data-tab="design">🖼️ تصميم</button>
+    <button class="tab" data-tab="settings">⚙️ البراند</button>
+  </nav>
+
+  <main>
+    <!-- ============================ VIDEO ============================ -->
+    <section id="tab-video" class="card">
+      <h1>إعلان فيديو جاهز للنشر</h1>
+      <p class="sub">سكريبت بالمصري، تعليق صوتي، ترجمة على الشاشة، موسيقى، واللوجو على كل مشهد.</p>
+
+      <form id="ad-form" enctype="multipart/form-data">
+        <label class="field">
+          <span>اسم المنتج</span>
+          <input type="text" name="name" required placeholder="مثال: عطر فرماوي">
+        </label>
+
+        <label class="field">
+          <span>نبذة قصيرة عن المنتج</span>
+          <textarea name="brief" rows="3"
+            placeholder="مثال: عطر شرقي فخم، ثباته يدوم طوال اليوم"></textarea>
+        </label>
+
+        <label class="field">
+          <span>صور المنتج <small>(الأولى الأساسية، وزوّد للمشاهد التانية)</small></span>
+          <input type="file" name="photos" accept="image/*" multiple required>
+        </label>
+
+        <div class="field">
+          <span>المقاسات</span>
+          <div class="checks">
+            {% for a in aspects %}
+            <label class="check">
+              <input type="checkbox" name="aspects" value="{{ a.id }}"
+                {% if a.id == brand.default_aspect %}checked{% endif %}>
+              {{ a.label }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="field half">
+            <span>صوت التعليق</span>
+            <select name="voice">
+              <optgroup label="مصري">
+                {% for v in egyptian_voices %}
+                <option value="{{ v.id }}"{% if v.id == brand.default_voice %} selected{% endif %}>{{ v.label }}</option>
+                {% endfor %}
+              </optgroup>
+              <optgroup label="أصوات عربية تانية">
+                {% for v in other_voices %}
+                <option value="{{ v.id }}"{% if v.id == brand.default_voice %} selected{% endif %}>{{ v.label }}</option>
+                {% endfor %}
+              </optgroup>
+              {% if gemini_voices %}
+              <optgroup label="Gemini (تحتاج مفتاح في config)">
+                {% for v in gemini_voices %}
+                <option value="{{ v.id }}">{{ v.label }}</option>
+                {% endfor %}
+              </optgroup>
+              {% endif %}
+            </select>
+          </label>
+          <label class="field half">
+            <span>مزاج الموسيقى</span>
+            <select name="mood">
+              {% for m in moods %}
+              <option value="{{ m.id }}"{% if m.id == brand.default_mood %} selected{% endif %}>{{ m.desc }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+
+        <label class="check toggle">
+          <input type="checkbox" name="captions" checked>
+          ترجمة كلام الإعلان على الشاشة (كلمة كلمة)
+        </label>
+
+        <button type="submit" id="go-btn" class="btn-primary">اعمل الإعلان 🎬</button>
+      </form>
+
+      <div id="status" class="status hidden">
+        <div class="progress"><div class="progress-fill"></div></div>
+        <p id="status-text">جاري تجهيز الإعلان...</p>
+      </div>
+
+      <div id="result" class="result hidden">
+        <h2>إعلانك جاهز ✅</h2>
+        <div id="video-list"></div>
+        <div class="caption-box">
+          <div class="caption-head">
+            <span>الكابشن والهاشتاجات</span>
+            <button type="button" class="copy-btn" data-copy="video-caption">📋 انسخ</button>
+          </div>
+          <pre id="video-caption" class="caption-text"></pre>
+        </div>
+      </div>
+
+      <div id="error" class="error hidden"></div>
+    </section>
+
+    <!-- ============================ DESIGN ============================ -->
+    <section id="tab-design" class="card hidden">
+      <h1>تصميم سوشيال ميديا</h1>
+      <p class="sub">بوست مربع أو ستوري، بثلاث قوالب مختلفة واللوجو مظبوط.</p>
+
+      <form id="design-form" enctype="multipart/form-data">
+        <label class="field">
+          <span>اسم المنتج</span>
+          <input type="text" name="name" required placeholder="مثال: عطر فرماوي">
+        </label>
+
+        <label class="field">
+          <span>نبذة قصيرة</span>
+          <textarea name="brief" rows="2"
+            placeholder="مثال: عطر شرقي فخم يدوم طوال اليوم"></textarea>
+        </label>
+
+        <label class="field">
+          <span>صورة المنتج</span>
+          <input type="file" name="photo" accept="image/*" required>
+        </label>
+
+        <div class="row">
+          <label class="field half">
+            <span>القالب</span>
+            <select name="template">
+              <option value="auto" selected>تلقائي</option>
+              <option value="headline">عنوان رئيسي</option>
+              <option value="hero">بطل المنتج</option>
+              <option value="offer">عرض</option>
+            </select>
+          </label>
+          <label class="field half">
+            <span>السعر <small>(اختياري - سيبه فاضي)</small></span>
+            <input type="text" name="price" placeholder="مثال: ٣٥٠ جنيه">
+          </label>
+        </div>
+
+        <div class="field">
+          <span>المقاسات</span>
+          <div class="checks">
+            <label class="check"><input type="checkbox" name="sizes" value="square" checked> مربع 1080×1080</label>
+            <label class="check"><input type="checkbox" name="sizes" value="story" checked> ستوري 1080×1920</label>
+          </div>
+        </div>
+
+        <button type="submit" id="design-btn" class="btn-primary">اعمل التصميم 🖼️</button>
+      </form>
+
+      <div id="design-status" class="status hidden">
+        <div class="progress"><div class="progress-fill"></div></div>
+        <p>بنرسم التصميم...</p>
+      </div>
+
+      <div id="design-result" class="result hidden">
+        <h2>تصميمك جاهز ✅</h2>
+        <div id="design-grid" class="design-grid"></div>
+        <a id="design-zip" class="btn-primary btn-inline hidden">⬇️ نزّل الكل (zip)</a>
+        <div class="caption-box">
+          <div class="caption-head">
+            <span>الكابشن والهاشتاجات</span>
+            <button type="button" class="copy-btn" data-copy="design-caption">📋 انسخ</button>
+          </div>
+          <pre id="design-caption" class="caption-text"></pre>
+        </div>
+      </div>
+
+      <div id="design-error" class="error hidden"></div>
+    </section>
+
+    <!-- ============================ SETTINGS ============================ -->
+    <section id="tab-settings" class="card hidden">
+      <h1>مكتبة البراند</h1>
+      <p class="sub">اللوجو والألوان والخطوط والتفضيلات - بتتحفظ مرة واحدة وبتشتغل في كل إعلان.</p>
+
+      <form id="brand-form" enctype="multipart/form-data">
+        <div class="brand-logo-row">
+          <img src="/static/logo.png" alt="اللوجو الحالي" class="brand-logo-preview">
+          <label class="field grow">
+            <span>تغيير اللوجو (PNG بخلفية شفافة)</span>
+            <input type="file" name="logo" accept="image/png,image/webp">
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field half">
+            <span>لون البراند</span>
+            <input type="color" name="accent" value="{{ brand.colors.accent }}">
+          </label>
+          <label class="field half">
+            <span>لون الخلفية</span>
+            <input type="color" name="bg" value="{{ brand.colors.bg }}">
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field half">
+            <span>الصوت الافتراضي</span>
+            <select name="default_voice">
+              {% for v in egyptian_voices + other_voices %}
+              <option value="{{ v.id }}"{% if v.id == brand.default_voice %} selected{% endif %}>{{ v.label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="field half">
+            <span>المقاس الافتراضي</span>
+            <select name="default_aspect">
+              {% for a in aspects %}
+              <option value="{{ a.id }}"{% if a.id == brand.default_aspect %} selected{% endif %}>{{ a.label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+
+        <label class="field half">
+          <span>الموسيقى الافتراضية</span>
+          <select name="default_mood">
+            {% for m in moods %}
+            <option value="{{ m.id }}"{% if m.id == brand.default_mood %} selected{% endif %}>{{ m.desc }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="field">
+          <span>خط العناوين (Bold)</span>
+          <input type="text" name="font_bold" value="{{ brand.fonts.bold }}" dir="ltr">
+        </label>
+        <label class="field">
+          <span>خط النصوص (Regular)</span>
+          <input type="text" name="font_regular" value="{{ brand.fonts.regular }}" dir="ltr">
+        </label>
+
+        <button type="submit" class="btn-primary">احفظ الإعدادات 💾</button>
+        <p id="brand-saved" class="saved-note hidden">اتحفظت ✅</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot">2BTREND © - أداة داخلية للفريق</footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

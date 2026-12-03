@@ -1,0 +1,68 @@
+# ============================================================
+# 2BTREND Ad Maker - Configuration
+# v1 runs 100% FREE and LOCAL: no paid APIs, no sign-ups.
+#
+# The "paid engine" slots below are EMPTY ON PURPOSE.
+# Nothing calls them yet. When you are ready to pay for a
+# better engine, paste the key, flip `active`, and implement
+# the matching function (see README.md, "Plugging in paid
+# engines"). Until then the free engines do all the work.
+# ============================================================
+
+brand:
+  name: "2BTREND"
+  tagline: "إعلانك جاهز في دقايق"
+  # Put your real agency logo (PNG with transparency) at this
+  # path. If it is missing, a clean text logo is generated.
+  logo_path: "assets/logo/logo.png"
+
+video:
+  fps: 30
+  wide:     { width: 1280, height: 720 }   # 16:9
+  vertical: { width: 720,  height: 1280 }  # 9:16
+  square:   { width: 720,  height: 720 }   # 1:1
+  crf: 18
+  audio_bitrate: "192k"
+  max_size_mb: 50
+  captions: true          # burn the spoken script into the video
+
+engines:
+  # ---------------- Script -------------------------------------
+  script:
+    active: "template"            # "template" (free, local) | "gemini" (paid, future)
+    # EMPTY SLOT - paid engine, not wired up yet
+    gemini:
+      api_key: ""                 # <- paste Gemini API key here
+      model: "gemini-2.0-flash"
+
+  # ---------------- Voiceover ----------------------------------
+  voice:
+    # "auto": use Gemini TTS for voices picked as "gemini:<name>" when
+    # its api_key below is filled, otherwise edge-tts. You can also force
+    # "edge-tts" or "gemini-tts".
+    active: "auto"
+    default_voice: "ar-EG-SalmaNeural"   # any edge-tts Arabic voice id
+    # Gemini TTS slot. The key is FREE from Google AI Studio (no card):
+    # https://aistudio.google.com/apikey - see README "Voices".
+    gemini_tts:
+      api_key: ""                 # <- paste the free AI Studio key here
+      model: "gemini-2.5-flash-preview-tts"
+      # voices worth trying for an Egyptian accent (see README):
+      voices: ["Zephyr", "Puck", "Kore", "Charon", "Aoede", "Orus"]
+
+  # ---------------- Video scenes -------------------------------
+  video_engine:
+    active: "kenburns"            # "kenburns" (local) | "fal-kling" (paid, future)
+    # EMPTY SLOT - paid engine, not wired up yet
+    fal_kling:
+      api_key: ""                 # <- paste fal.ai API key here
+      model: "kling-video"
+
+  # ---------------- Music bed ----------------------------------
+  music:
+    active: "local-synth"         # "local-synth" (generated locally) | "music-model" (paid, future)
+    bed_path: "assets/music/bed.wav"
+    # EMPTY SLOT - paid engine, not wired up yet
+    music_model:
+      api_key: ""                 # <- paste API key here
+      model: ""

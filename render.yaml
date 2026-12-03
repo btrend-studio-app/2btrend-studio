@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: 2btrend-studio
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
